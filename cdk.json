@@ -1,6 +1,3 @@
 {
-  "app": "node --import tsx infra/app.ts",
-  "context": {
-    "target": "local"
-  }
+  "app": "node --import tsx infra/app.ts"
 }

@@ -1,6 +1,5 @@
 import { defineConfig } from '@playwright/test';
-import { readFileSync } from 'node:fs';
-const { url } = JSON.parse(readFileSync('.local/deployment.json', 'utf8'));
+import { url } from './scripts/test-config.mjs';
 export default defineConfig({
   testDir: './test/browser',
   workers: 1,
