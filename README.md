@@ -4,6 +4,40 @@ Hono + TypeScript のサーバーレス API を LocalStack で実行します。
 
 日本語のタスク管理画面「こつこつ」を `/` で配信します。タスクの追加・完了切り替え・削除、状態による絞り込み、検索、達成率の表示に対応しています。PC・スマートフォンで使えます。
 
+## 動作環境
+
+### 必要なツールと設定
+
+- **Node.js 22 以上と npm**: 開発、ビルド、テスト、CDK の実行に使用します。依存パッケージは `npm ci` でインストールしてください。
+- **Docker Engine と Docker Compose v2**: `docker compose` が実行でき、Docker デーモンに接続できることが必要です。LocalStack が Lambda の実行用コンテナを起動するため、`/var/run/docker.sock` をマウントします。このプロジェクトの Docker 用スクリプトも同じソケットを使用します。
+- **Bash、zip、curl**: シェルスクリプト、Lambda 配布ファイルの作成、README の API 確認手順に使用します。
+- **ブラウザ**: JavaScript が有効なブラウザで画面を利用できます。UI の自動テストには Chromium を使用し、既定の実行パスは `/usr/bin/chromium` です。変更する場合は `CHROMIUM_PATH` を指定してください。
+- **ポート**: `3000`（プレビューまたは開発サーバー）と `4566`（LocalStack）を使用します。プレビューと開発サーバーは同じポートを使うため、どちらか一方を起動してください。
+
+ローカル実行ではリージョン `us-east-1` とダミーの AWS 認証情報を使用します。実 AWS へのデプロイ時は、対象アカウントの認証情報とリソース作成権限が必要です。
+
+初回セットアップでは npm レジストリとコンテナレジストリへの通信が必要です。LocalStack のイメージに加え、Lambda 用の `public.ecr.aws/lambda/nodejs:22` を使用します。Docker の容量制限への対応は、末尾の「この Cloud 環境での Docker」を参照してください。
+
+### 動作確認した構成
+
+以下は 2026年11月23日にこの Cloud 環境で確認したバージョンです。OS は Linux / amd64 で検証しており、macOS・Windows での動作は未確認です。
+
+| 項目 | 確認したバージョン・構成 |
+| --- | --- |
+| OS / アーキテクチャ | Debian GNU/Linux 13 (trixie) / x86_64 |
+| Node.js（開発環境） / npm | 24.22.3 / 11.19.1 |
+| Docker Engine / Docker Compose | 29.9.2 / 2.40.3 |
+| Docker ストレージドライバー | `vfs`（この Cloud 環境固有） |
+| LocalStack | 4.14.0 |
+| Lambda ランタイム / アーキテクチャ | `nodejs22.x` / `x86_64` |
+| Hono / TypeScript | 4.13.20 / 5.9.3 |
+| AWS CDK CLI / aws-cdk-lib | 2.1149.0 / 2.278.0 |
+| aws-cdk-local | 3.1.0 |
+| Playwright / Chromium | 1.65.1 / 156.0.8078.79 |
+| zip | Info-ZIP 3.0 |
+
+アプリは LocalStack 上の API とブラウザでの操作を検証済みです。CDK は構成テストと LocalStack 用・AWS 用のテンプレート生成までを確認し、CDK による bootstrap・デプロイと実 AWS 上の動作は未検証です。
+
 ## 画面を開く
 
 デプロイ後に次のコマンドを実行し、Cloud 環境内のブラウザで `http://localhost:3000/` を開いてください。
@@ -20,7 +54,7 @@ HTTP → API Gateway (REST API) → Lambda (Node.js 22 / Hono) → DynamoDB
 
 ## 起動とデプロイ
 
-必要なもの: Node.js 22 以上、npm、Docker Compose、zip。
+事前に「動作環境」のツールを用意してください。
 
 ```bash
 cd /workspace/hono-serverless
