@@ -34,6 +34,59 @@ npm run test:integration
 
 デプロイ先 URL は `.local/deployment.json` とデプロイ時の標準出力に表示されます。
 
+## AWS CDK
+
+CDK v2 / TypeScript で同じ API Gateway → Lambda → DynamoDB の構成を定義しています。画面も同じ Lambda から配信します。
+
+- `infra/app.ts`: CDK のエントリーポイント。`target=local`（既定）または `target=aws` を選択
+- `infra/hono-stack.ts`: DynamoDB、Node.js 22 Lambda、IAM 権限、ログ、REST API の定義
+- `cdk.json`: CDK CLI の実行設定
+
+テンプレートの生成と構成テストは、LocalStack や実 AWS への接続なしで実行できます。
+
+```bash
+npm run cdk:synth
+npm run cdk:synth:aws
+npm run test:infra
+```
+
+CloudFormation テンプレートは `cdk.out/` に生成されます。`TABLE_NAME` は作成したテーブルを参照し、Lambda にはアプリが使う DynamoDB の 5 操作だけを許可します。
+
+### CDK で LocalStack にデプロイ
+
+```bash
+npm run local:up
+npm run cdk:bootstrap:local
+npm run cdk:diff:local
+npm run cdk:deploy:local
+npm run test:integration
+npm run test:ui
+npm run preview
+```
+
+初回のみ `cdk:bootstrap:local` で CDK のアセット保存用 S3 バケットなどを用意します。LocalStack のコンテナを削除・作り直した場合も再実行してください。Compose には CDK に必要な CloudFormation・S3・SSM を追加しています。
+
+LocalStack 用コマンドは `cdklocal`、ローカルの固定エンドポイント、ダミー認証情報を使います。CDK スタック名は `HonoTodosLocal`、テーブルは `hono-todos-cdk-local`、Lambda は `hono-todos-cdk-local-api` です。既存の SDK 版とは別のリソースを作るため、SDK 版のタスクデータは自動移行しません。
+
+`cdklocal` は現在、上流で非推奨となり `lstk cdk` への移行が案内されています。このプロジェクトでは既存の LocalStack 4.14 構成向けに `cdklocal` を採用し、テンプレート生成を確認しています。
+
+デプロイ結果は `.local/cdk-outputs.json` に保存し、既存のプレビュー・結合テスト・開発サーバーで使う `.local/deployment.json` も更新します。SDK 版の `npm run deploy:local` を実行すると、そちらのデプロイ先に切り替わります。
+
+### 実 AWS 用
+
+実 AWS 用は LocalStack のエンドポイントを設定せず、AWS SDK の通常の接続先を使用します。DynamoDB のポイントインタイムリカバリを有効にし、テーブルとログはスタック削除時も保持します。API のステージ名は `prod` です。認証はアプリの現状と同じく設定していません。
+
+AWS アカウントの認証情報とリージョンを設定した環境で実行します。
+
+```bash
+npm run cdk:bootstrap:aws
+npm run cdk:deploy:aws
+```
+
+AWS 用では CDK が生成するリソース名を使います。デプロイ時に表示される `ApiUrl` から画面を開けます。実 AWS へのデプロイと課金対象リソースの作成は、この作業では実行していません。
+
+今回の確認範囲は型チェック、アプリ・CDK 構成テスト、両ターゲットの synth です。CDK による bootstrap・デプロイはまだ実行していません。LocalStack とプレビューは停止状態を維持しています。
+
 ```bash
 API_URL=$(node -p 'JSON.parse(require("fs").readFileSync(".local/deployment.json", "utf8")).url')
 curl "$API_URL/health"

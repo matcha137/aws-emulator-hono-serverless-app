@@ -7,13 +7,7 @@
     "esModuleInterop": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "types": [
-      "node",
-      "aws-lambda"
-    ]
+    "types": ["node", "aws-lambda"]
   },
-  "include": [
-    "src",
-    "test"
-  ]
+  "include": ["src", "infra", "test"]
 }

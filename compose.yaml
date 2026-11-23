@@ -6,7 +6,7 @@ services:
     ports:
       - "127.0.0.1:4566:4566"
     environment:
-      SERVICES: apigateway,lambda,dynamodb,iam,sts,logs
+      SERVICES: apigateway,lambda,dynamodb,iam,sts,logs,cloudformation,s3,ssm
       AWS_DEFAULT_REGION: us-east-1
       LAMBDA_DOCKER_NETWORK: hono-serverless-local
       DOCKER_HOST: unix:///var/run/docker.sock
