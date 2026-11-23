@@ -1,3 +1,4 @@
+import { Agent } from 'node:https';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, PutCommand, GetCommand, ScanCommand, UpdateCommand, DeleteCommand, type ScanCommandInput } from '@aws-sdk/lib-dynamodb';
 
@@ -11,9 +12,13 @@ export interface TodoStore {
 }
 
 export function dynamoStore(): TodoStore {
+  const endpoint = process.env.DYNAMODB_ENDPOINT;
+  const tlsServerName = process.env.DYNAMODB_TLS_SERVER_NAME;
   const client = DynamoDBDocumentClient.from(new DynamoDBClient({
     region: process.env.AWS_REGION ?? 'us-east-1',
-    ...(process.env.DYNAMODB_ENDPOINT ? { endpoint: process.env.DYNAMODB_ENDPOINT } : {}),
+    ...(endpoint ? { endpoint } : {}),
+    // Docker resolves the Compose service name, while the emulator's certificate names localhost.
+    ...(endpoint && tlsServerName ? { requestHandler: { httpsAgent: new Agent({ servername: tlsServerName }) } } : {}),
   }));
   const TableName = process.env.TABLE_NAME ?? 'hono-todos';
   return {

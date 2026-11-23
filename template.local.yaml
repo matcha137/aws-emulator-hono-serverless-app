@@ -1,11 +1,11 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
-Description: Local invocation with AWS SAM CLI and DynamoDB Local (not for cloud deployment)
+Description: Local invocation with AWS SAM CLI and AWS Emulator
 Resources:
   HonoApi:
     Type: AWS::Serverless::Function
     Properties:
-      CodeUri: dist/
+      CodeUri: .local/sam-task/
       Handler: index.handler
       Runtime: nodejs22.x
       Architectures: [x86_64]
@@ -14,7 +14,9 @@ Resources:
       Environment:
         Variables:
           TABLE_NAME: hono-todos-local
-          DYNAMODB_ENDPOINT: http://dynamodb:8000
+          DYNAMODB_ENDPOINT: https://emulator:9297
+          DYNAMODB_TLS_SERVER_NAME: localhost
+          NODE_EXTRA_CA_CERTS: /var/task/ca.pem
       Events:
         Root:
           Type: Api

@@ -1,12 +1,12 @@
 services:
-  dynamodb:
-    image: amazon/dynamodb-local:3.1.0
+  emulator:
+    image: public.ecr.aws/amazonlinux/amazonlinux:2023-minimal
+    entrypoint: [/opt/aws-emulator/bin/aws-emulator]
+    command: [--bind, 0.0.0.0, --telemetry, 'off']
     ports:
-      - "127.0.0.1:18000:8000"
-    command: ["-jar", "DynamoDBLocal.jar", "-inMemory", "-sharedDb"]
-    networks:
-      default:
-        aliases: [dynamodb]
+      - "127.0.0.1:9297:9297"
+    volumes:
+      - ${AWS_EMULATOR_PACKAGE:-./.local/aws-emulator/package/opt/aws-emulator}:/opt/aws-emulator:ro
 networks:
   default:
     name: hono-serverless-local

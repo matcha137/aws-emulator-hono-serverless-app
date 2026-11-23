@@ -5,7 +5,7 @@ async function request(path, method = 'GET', body) {
 }
 assert.equal((await request('/health')).status, 200);
 assert.equal((await request('/todos', 'POST', { title: '' })).status, 400);
-const response = await request('/todos', 'POST', { title: 'AWS SAM CLI と DynamoDB Local で Hono を動かす' });
+const response = await request('/todos', 'POST', { title: 'AWS Emulator で Hono を動かす' });
 assert.equal(response.status, 201);
 const todo = await response.json();
 try {
@@ -21,4 +21,4 @@ try {
 assert.equal((await request(`/todos/${todo.id}`)).status, 404);
 assert.equal((await request(`/todos/${todo.id}`, 'PATCH', { completed: true })).status, 404);
 assert.equal((await request(`/todos/${todo.id}`, 'DELETE')).status, 404);
-console.log('PASS: local HTTP → Hono → DynamoDB Local: health, validation, create, list, get, update, delete, 404');
+console.log('PASS: local HTTP → Hono → AWS Emulator DynamoDB: health, validation, create, list, get, update, delete, 404');
