@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import type { TodoStore } from './store.js';
+import { page } from './ui.js';
 
 async function objectBody(request: { json(): Promise<unknown> }): Promise<Record<string, unknown>> {
   let value: unknown;
@@ -14,7 +15,8 @@ async function objectBody(request: { json(): Promise<unknown> }): Promise<Record
 
 export function createApp(store: TodoStore) {
   const app = new Hono();
-  app.get('/', (c) => c.json({ name: 'Hono Serverless Todo API', endpoints: ['GET /health', 'GET /todos', 'POST /todos', 'GET /todos/:id', 'PATCH /todos/:id', 'DELETE /todos/:id'] }));
+  app.get('/', (c) => c.html(page));
+  app.get('/api', (c) => c.json({ name: 'Hono Serverless Todo API', endpoints: ['GET /health', 'GET /todos', 'POST /todos', 'GET /todos/:id', 'PATCH /todos/:id', 'DELETE /todos/:id'] }));
   app.get('/health', (c) => c.json({ status: 'ok' }));
   app.get('/todos', async (c) => c.json({ items: await store.list() }));
   app.post('/todos', async (c) => {

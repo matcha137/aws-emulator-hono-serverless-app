@@ -2,6 +2,18 @@
 
 Hono + TypeScript のサーバーレス API を LocalStack で実行します。
 
+日本語のタスク管理画面「こつこつ」を `/` で配信します。タスクの追加・完了切り替え・削除、状態による絞り込み、検索、達成率の表示に対応しています。PC・スマートフォンで使えます。
+
+## 画面を開く
+
+デプロイ後に次のコマンドを実行し、Cloud 環境内のブラウザで `http://localhost:3000/` を開いてください。
+
+```bash
+npm run preview
+```
+
+このプレビューは画面も API も API Gateway → Lambda に転送します。デプロイ先 URL に直接アクセスしても同じ画面を利用できます。開発中に変更をすぐ反映したい場合は、プレビューを停止して `npm run dev` を使ってください。
+
 ```text
 HTTP → API Gateway (REST API) → Lambda (Node.js 22 / Hono) → DynamoDB
 ```
@@ -35,7 +47,8 @@ curl "$API_URL/todos"
 
 | メソッド | パス | 動作 |
 | --- | --- | --- |
-| GET | `/` | API の案内 |
+| GET | `/` | タスク管理画面 |
+| GET | `/api` | API の案内 |
 | GET | `/health` | Lambda / Hono の稼働確認 |
 | GET | `/todos` | タスク一覧 `{ "items": [...] }` |
 | POST | `/todos` | `{ "title": "タスク名" }` で作成、201 |
@@ -52,6 +65,7 @@ npm run typecheck
 npm test
 npm run build
 npm run test:integration
+npm run test:ui
 npm run dev
 ```
 
@@ -63,8 +77,12 @@ npm run dev
 - `src/store.ts`: DynamoDB の CRUD
 - `src/lambda.ts`: Lambda ハンドラー
 - `src/dev.ts`: 開発用 Node.js サーバー
+- `src/ui.ts`: レスポンシブなタスク管理画面
+- `scripts/preview.mjs`: サーバーレス経路を使うプレビュー
 - `scripts/deploy.mjs`: LocalStack へのデプロイ
 - `compose.yaml`: LocalStack の起動設定
+
+`test:ui` は Chromium で追加・検索・状態の切り替え・再読み込み後の保存・削除、モバイル表示、通信エラーからの復帰を検証します。この環境では `/usr/bin/chromium` を使用します。別の環境では `CHROMIUM_PATH` に Chromium の実行パスを指定してください。
 
 ## 停止
 

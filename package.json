@@ -5,13 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/dev.ts",
+    "preview": "node scripts/preview.mjs",
     "typecheck": "tsc --noEmit",
     "build": "node scripts/build.mjs",
     "local:up": "bash scripts/docker.sh compose up -d --wait",
     "local:down": "bash scripts/docker.sh compose down",
     "deploy:local": "npm run build && node scripts/deploy.mjs",
     "test": "node --import tsx --test test/*.test.ts",
-    "test:integration": "node scripts/smoke.mjs"
+    "test:integration": "node scripts/smoke.mjs",
+    "test:ui": "playwright test"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.0.0",
@@ -23,6 +25,7 @@
     "@aws-sdk/client-api-gateway": "^3.0.0",
     "@aws-sdk/client-iam": "^3.0.0",
     "@aws-sdk/client-lambda": "^3.0.0",
+    "@playwright/test": "^1.65.1",
     "@types/aws-lambda": "^8.10.0",
     "@types/node": "^22.0.0",
     "esbuild": "^0.27.0",
