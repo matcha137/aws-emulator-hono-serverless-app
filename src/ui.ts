@@ -4,7 +4,7 @@ export const page = String.raw`<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#28594b">
-  <title>こつこつ — タスク管理</title>
+  <title>タスク管理</title>
   <style>
     :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Noto Sans JP","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;color:#283c35;background:#f7f8f5;font-synthesis:none;--green:#28594b;--muted:#7c8881;--line:#e6eae4}
     *{box-sizing:border-box}body{margin:0}button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:wait;opacity:.55}button,input{outline-offset:4px}button:focus-visible,input:focus-visible{outline:2px solid #438b70}button{color:inherit}svg{width:20px;height:20px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}a{color:inherit}
@@ -23,7 +23,7 @@ export const page = String.raw`<!doctype html>
 <body>
 <div class="layout">
   <aside class="sidebar">
-    <div class="brand"><span class="brand-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12 4 4 8-9"/><path d="m6 6 2 2M16 17l2 2"/></svg></span>こつこつ</div>
+    <div class="brand"><span class="brand-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12 4 4 8-9"/><path d="m6 6 2 2M16 17l2 2"/></svg></span>タスク管理</div>
     <div><p class="workspace">MY WORKSPACE</p>
       <nav class="nav" aria-label="タスクの絞り込み">
         <button type="button" data-filter="all" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.3"/><rect x="14" y="4" width="6" height="6" rx="1.3"/><rect x="4" y="14" width="6" height="6" rx="1.3"/><rect x="14" y="14" width="6" height="6" rx="1.3"/></svg><span>すべて<span class="desktop-label">のタスク</span></span><span class="count" id="nav-all">—</span></button>
