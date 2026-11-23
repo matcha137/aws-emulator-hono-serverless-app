@@ -1,8 +1,10 @@
 # Hono Serverless Todo API
 
-Hono + TypeScript のサーバーレス API を LocalStack で実行します。
+Hono + TypeScript のサーバーレス API を LocalStack で動作確認したプロジェクトです。
 
-日本語のタスク管理画面を `/` で配信します。タスクの追加・完了切り替え・削除、状態による絞り込み、検索、達成率の表示に対応しています。PC・スマートフォンで使えます。
+```text
+HTTP → API Gateway (REST API) → Lambda (Node.js 22 / Hono) → DynamoDB
+```
 
 ## 動作環境
 
@@ -11,7 +13,7 @@ Hono + TypeScript のサーバーレス API を LocalStack で実行します。
 - **Node.js 22 以上と npm**: 開発、ビルド、テスト、CDK の実行に使用します。依存パッケージは `npm ci` でインストールしてください。
 - **Docker Engine と Docker Compose v2**: `docker compose` が実行でき、Docker デーモンに接続できることが必要です。LocalStack が Lambda の実行用コンテナを起動するため、`/var/run/docker.sock` をマウントします。このプロジェクトの Docker 用スクリプトも同じソケットを使用します。
 - **Bash、zip、curl**: シェルスクリプト、Lambda 配布ファイルの作成、README の API 確認手順に使用します。
-- **ブラウザ**: JavaScript が有効なブラウザで画面を利用できます。UI の自動テストには Chromium を使用し、既定の実行パスは `/usr/bin/chromium` です。変更する場合は `CHROMIUM_PATH` を指定してください。
+- **Chromium**: ブラウザ経由の動作確認に使用します。既定の実行パスは `/usr/bin/chromium` です。変更する場合は `CHROMIUM_PATH` を指定してください。
 - **ポート**: `3000`（プレビューまたは開発サーバー）と `4566`（LocalStack）を使用します。プレビューと開発サーバーは同じポートを使うため、どちらか一方を起動してください。
 
 ローカル実行ではリージョン `us-east-1` とダミーの AWS 認証情報を使用します。実 AWS へのデプロイ時は、対象アカウントの認証情報とリソース作成権限が必要です。
@@ -38,20 +40,6 @@ Hono + TypeScript のサーバーレス API を LocalStack で実行します。
 
 アプリは LocalStack 上の API とブラウザでの操作を検証済みです。CDK は構成テストと LocalStack 用・AWS 用のテンプレート生成までを確認し、CDK による bootstrap・デプロイと実 AWS 上の動作は未検証です。
 
-## 画面を開く
-
-デプロイ後に次のコマンドを実行し、Cloud 環境内のブラウザで `http://localhost:3000/` を開いてください。
-
-```bash
-npm run preview
-```
-
-このプレビューは画面も API も API Gateway → Lambda に転送します。デプロイ先 URL に直接アクセスしても同じ画面を利用できます。開発中に変更をすぐ反映したい場合は、プレビューを停止して `npm run dev` を使ってください。
-
-```text
-HTTP → API Gateway (REST API) → Lambda (Node.js 22 / Hono) → DynamoDB
-```
-
 ## 起動とデプロイ
 
 事前に「動作環境」のツールを用意してください。
@@ -70,7 +58,7 @@ npm run test:integration
 
 ## AWS CDK
 
-CDK v2 / TypeScript で同じ API Gateway → Lambda → DynamoDB の構成を定義しています。画面も同じ Lambda から配信します。
+CDK v2 / TypeScript で同じ API Gateway → Lambda → DynamoDB の構成を定義しています。
 
 - `infra/app.ts`: CDK のエントリーポイント。`target=local`（既定）または `target=aws` を選択
 - `infra/hono-stack.ts`: DynamoDB、Node.js 22 Lambda、IAM 権限、ログ、REST API の定義
@@ -95,7 +83,6 @@ npm run cdk:diff:local
 npm run cdk:deploy:local
 npm run test:integration
 npm run test:ui
-npm run preview
 ```
 
 初回のみ `cdk:bootstrap:local` で CDK のアセット保存用 S3 バケットなどを用意します。LocalStack のコンテナを削除・作り直した場合も再実行してください。Compose には CDK に必要な CloudFormation・S3・SSM を追加しています。
@@ -117,7 +104,7 @@ npm run cdk:bootstrap:aws
 npm run cdk:deploy:aws
 ```
 
-AWS 用では CDK が生成するリソース名を使います。デプロイ時に表示される `ApiUrl` から画面を開けます。実 AWS へのデプロイと課金対象リソースの作成は、この作業では実行していません。
+AWS 用では CDK が生成するリソース名を使います。デプロイ時に API の URL を `ApiUrl` として出力します。実 AWS へのデプロイと課金対象リソースの作成は、この作業では実行していません。
 
 今回の確認範囲は型チェック、アプリ・CDK 構成テスト、両ターゲットの synth です。CDK による bootstrap・デプロイはまだ実行していません。LocalStack とプレビューは停止状態を維持しています。
 
@@ -134,7 +121,7 @@ curl "$API_URL/todos"
 
 | メソッド | パス | 動作 |
 | --- | --- | --- |
-| GET | `/` | タスク管理画面 |
+| GET | `/` | HTML 応答 |
 | GET | `/api` | API の案内 |
 | GET | `/health` | Lambda / Hono の稼働確認 |
 | GET | `/todos` | タスク一覧 `{ "items": [...] }` |
@@ -164,12 +151,12 @@ npm run dev
 - `src/store.ts`: DynamoDB の CRUD
 - `src/lambda.ts`: Lambda ハンドラー
 - `src/dev.ts`: 開発用 Node.js サーバー
-- `src/ui.ts`: レスポンシブなタスク管理画面
+- `src/ui.ts`: ブラウザでの動作確認用 HTML
 - `scripts/preview.mjs`: サーバーレス経路を使うプレビュー
 - `scripts/deploy.mjs`: LocalStack へのデプロイ
 - `compose.yaml`: LocalStack の起動設定
 
-`test:ui` は Chromium で追加・検索・状態の切り替え・再読み込み後の保存・削除、モバイル表示、通信エラーからの復帰を検証します。この環境では `/usr/bin/chromium` を使用します。別の環境では `CHROMIUM_PATH` に Chromium の実行パスを指定してください。
+`test:ui` は Chromium でブラウザ経由の動作を確認します。
 
 ## 停止
 
