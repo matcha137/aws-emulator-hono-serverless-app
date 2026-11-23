@@ -4,7 +4,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bash scripts/emulator-env.sh tsx watch src/dev.ts",
     "typecheck": "tsc --noEmit",
     "build": "node scripts/build.mjs",
     "cdk:synth": "npm run build && cdk synth",
@@ -12,21 +11,21 @@
     "cdk:bootstrap:aws": "npm run build && cdk bootstrap",
     "test:infra": "npm run build && node --import tsx --test test/infra/*.test.ts",
     "emulator:install": "bash scripts/install-emulator.sh",
-    "local:up": "bash scripts/start-emulator.sh",
-    "local:down": "bash scripts/docker.sh compose down && rm -f .local/emulator-runtime/ca.pem .local/emulator-runtime/emulator_credentials",
+    "local:up": "bash scripts/start-emulator.sh && npm run local:start",
+    "local:down": "bash scripts/docker.sh compose down && rm -f .local/emulator-runtime/ca.pem .local/emulator-runtime/emulator_credentials .local/emulator-runtime/api-url",
     "test": "node --import tsx --test test/*.test.ts",
-    "test:integration": "node scripts/smoke.mjs",
-    "test:ui": "playwright test",
-    "local:start": "npm run build && bash scripts/emulator-env.sh bash scripts/sam.sh local start-api --template template.local.yaml --host 127.0.0.1 --port 3000 --docker-network hono-serverless-local --warm-containers EAGER",
-    "sam:validate": "bash scripts/sam.sh validate --template template.local.yaml"
+    "test:integration": "bash scripts/emulator-env.sh node scripts/smoke.mjs",
+    "test:ui": "bash scripts/emulator-env.sh playwright test",
+    "local:start": "npm run build -- --emulator && bash scripts/emulator-env.sh cdk synth HonoTodosEmulator -c target=emulator --output .local/cdk-emulator --version-reporting=false --quiet && bash scripts/emulator-env.sh node scripts/deploy-emulator.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.0.0",
     "@aws-sdk/lib-dynamodb": "^3.0.0",
-    "@hono/node-server": "^1.0.0",
     "hono": "^4.0.0"
   },
   "devDependencies": {
+    "@aws-sdk/client-cloudformation": "^3.1175.0",
+    "@aws-sdk/client-s3": "^3.1175.0",
     "@playwright/test": "^1.65.1",
     "@types/aws-lambda": "^8.10.0",
     "@types/node": "^22.0.0",

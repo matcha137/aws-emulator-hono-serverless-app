@@ -17,7 +17,7 @@ for attempt in {1..60}; do
     curl --noproxy 127.0.0.1 --max-time 2 --cacert "$runtime_dir/ca.pem" -fsS \
       https://127.0.0.1:9297/__admin/health >/dev/null 2>&1; then
     bash scripts/docker.sh compose exec -T emulator cat /root/.aws/emulator/9297/emulator_credentials > "$runtime_dir/emulator_credentials"
-    exec bash scripts/emulator-env.sh node scripts/init-local.mjs
+    exit 0
   fi
   sleep 1
 done

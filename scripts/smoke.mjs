@@ -21,4 +21,4 @@ try {
 assert.equal((await request(`/todos/${todo.id}`)).status, 404);
 assert.equal((await request(`/todos/${todo.id}`, 'PATCH', { completed: true })).status, 404);
 assert.equal((await request(`/todos/${todo.id}`, 'DELETE')).status, 404);
-console.log('PASS: local HTTP → Hono → AWS Emulator DynamoDB: health, validation, create, list, get, update, delete, 404');
+console.log('PASS: AWS Emulator API Gateway → Lambda/Hono → DynamoDB: health, validation, create, list, get, update, delete, 404');
