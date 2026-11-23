@@ -1,0 +1,97 @@
+# Hono Serverless Todo API
+
+Hono + TypeScript のサーバーレス API を LocalStack で実行します。
+
+```text
+HTTP → API Gateway (REST API) → Lambda (Node.js 22 / Hono) → DynamoDB
+```
+
+## 起動とデプロイ
+
+必要なもの: Node.js 22 以上、npm、Docker Compose、zip。
+
+```bash
+cd /workspace/hono-serverless
+npm ci
+npm run local:up
+npm run deploy:local
+npm run test:integration
+```
+
+`deploy:local` はローカルの `http://127.0.0.1:4566` に固定し、ダミー認証情報を使います。実際の AWS へのデプロイは行いません。テーブルと Lambda 実行ロール、API Gateway を作成し、再実行すると Lambda のコード・設定と API を更新します。既存のタスクはそのまま使えます。
+
+デプロイ先 URL は `.local/deployment.json` とデプロイ時の標準出力に表示されます。
+
+```bash
+API_URL=$(node -p 'JSON.parse(require("fs").readFileSync(".local/deployment.json", "utf8")).url')
+curl "$API_URL/health"
+curl -X POST "$API_URL/todos" \
+  -H 'Content-Type: application/json' \
+  -d '{"title":"Hono でサーバーレスアプリを作る"}'
+curl "$API_URL/todos"
+```
+
+## API
+
+| メソッド | パス | 動作 |
+| --- | --- | --- |
+| GET | `/` | API の案内 |
+| GET | `/health` | Lambda / Hono の稼働確認 |
+| GET | `/todos` | タスク一覧 `{ "items": [...] }` |
+| POST | `/todos` | `{ "title": "タスク名" }` で作成、201 |
+| GET | `/todos/:id` | 1 件取得 |
+| PATCH | `/todos/:id` | `{ "completed": true }` で完了状態更新 |
+| DELETE | `/todos/:id` | 削除、204 |
+
+`title` は前後の空白を除いて 1〜200 文字。存在しない ID は 404、不正な JSON や値は 400 です。認証のないローカル開発用 API です。
+
+## 開発と検証
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run test:integration
+npm run dev
+```
+
+`dev` はポート 3000 で Hono を直接起動し、LocalStack の DynamoDB を使います。先にローカルデプロイでテーブルを作成してください。サーバーレス経路の検証には `test:integration` を使います。検証用のタスクはテスト終了時に削除します。
+
+主なファイル:
+
+- `src/app.ts`: Hono のルーティングと入力検証
+- `src/store.ts`: DynamoDB の CRUD
+- `src/lambda.ts`: Lambda ハンドラー
+- `src/dev.ts`: 開発用 Node.js サーバー
+- `scripts/deploy.mjs`: LocalStack へのデプロイ
+- `compose.yaml`: LocalStack の起動設定
+
+## 停止
+
+```bash
+npm run local:down
+```
+
+この構成はデータを永続化しません。コンテナを削除するとテーブルとデプロイ済みリソースも失われるため、次回起動後は `npm run deploy:local` を実行してください。
+
+## この Cloud 環境での Docker
+
+Docker のソケットを使う処理や npm インストール、通信・プロセス起動が必要なコマンドは、実行サンドボックスの外での実行が必要になる場合があります。`scripts/docker.sh` はこの環境の管理ソケット `unix:///var/run/docker.sock` を明示します。
+
+この環境の Docker は `vfs` ドライバーを使い、通常の pull では LocalStack の各レイヤーのコピーによって容量制限に当たりました。そのため今回のインストールでは、公式イメージを `crane export` で単一レイヤーにして取り込み、`.local/docker.env` で `hono-localstack:4.14.0` を選択しています。Compose 側で公式イメージのエントリーポイントと作業ディレクトリを指定しています。
+
+同じ制限がある環境での再インストール手順:
+
+```bash
+mkdir -p .local/bin
+# crane v0.22.1 を導入（Linux x86_64）
+curl -fL https://github.com/google/go-containerregistry/releases/download/v0.22.1/go-containerregistry_Linux_x86_64.tar.gz -o /tmp/crane.tar.gz
+tar -xzf /tmp/crane.tar.gz -C .local/bin crane
+node scripts/import-image.mjs localstack/localstack:4.14.0 hono-localstack:4.14.0
+node scripts/import-image.mjs public.ecr.aws/lambda/nodejs:22
+printf '%s\n' 'LOCALSTACK_IMAGE=hono-localstack:4.14.0' > .local/docker.env
+npm run local:up
+npm run deploy:local
+```
+
+通常の Docker 環境ではこの回避策は不要です。`.local/docker.env` がなければ公式の `localstack/localstack:4.14.0` を直接利用します。LocalStack は再現性のためにバージョンを固定しています。

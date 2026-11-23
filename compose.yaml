@@ -1,0 +1,29 @@
+services:
+  localstack:
+    image: ${LOCALSTACK_IMAGE:-localstack/localstack:4.14.0}
+    entrypoint: ["docker-entrypoint.sh"]
+    working_dir: /opt/code/localstack
+    ports:
+      - "127.0.0.1:4566:4566"
+    environment:
+      SERVICES: apigateway,lambda,dynamodb,iam,sts,logs
+      AWS_DEFAULT_REGION: us-east-1
+      LAMBDA_DOCKER_NETWORK: hono-serverless-local
+      DOCKER_HOST: unix:///var/run/docker.sock
+      USER: localstack
+      LANG: C.UTF-8
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      default:
+        aliases:
+          - localstack
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4566/_localstack/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+networks:
+  default:
+    name: hono-serverless-local
