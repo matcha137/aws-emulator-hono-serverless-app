@@ -15,6 +15,7 @@
     "local:down": "bash scripts/docker.sh compose down && rm -f .local/emulator-runtime/ca.pem .local/emulator-runtime/emulator_credentials .local/emulator-runtime/api-url",
     "test": "node --import tsx --test test/*.test.ts",
     "test:mutation": "stryker run",
+    "verify": "node --import tsx scripts/verify.mjs",
     "test:integration": "bash scripts/emulator-env.sh node scripts/smoke.mjs",
     "test:ui": "bash scripts/emulator-env.sh playwright test",
     "local:start": "npm run build -- --emulator && bash scripts/emulator-env.sh cdk synth HonoTodosEmulator -c target=emulator --output .local/cdk-emulator --version-reporting=false --quiet && bash scripts/emulator-env.sh node scripts/deploy-emulator.mjs"
