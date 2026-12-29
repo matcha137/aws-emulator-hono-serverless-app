@@ -10,7 +10,7 @@ HTTP リクエスト → API Gateway → Node.js 22 Lambda / Hono → DynamoDB
 
 ## 動作環境
 
-- Node.js 22 以上と npm
+- Node.js 22.18 以降の 22.x または 24.11 以上と npm（Stryker の依存パッケージに合わせたバージョン）
 - Docker Engine と Docker Compose v2。スクリプトは `unix:///var/run/docker.sock` に接続します。
 - Bash、curl、zip、dpkg-deb
 - Chromium（ブラウザテスト用）。既定のパスは `/usr/bin/chromium`、変更時は `CHROMIUM_PATH` で指定します。
@@ -59,6 +59,12 @@ npm test
 npm run test:infra
 npm run cdk:synth
 ```
+
+### ミューテーションテスト
+
+`npm run test:mutation` を実行すると、Stryker が `src/app.ts` と `src/store.ts` に一つずつ変更を加え、単体テストで検出できるか確認します。DynamoDB への送信はモックに置き換えるため、AWS Emulator の起動は不要です。
+
+Node.js 24.22.3 で動作確認しました。結果は `reports/mutation/mutation.html` と `reports/mutation/mutation.json` に出力されます。
 
 ## 実 AWS 向けの CDK 定義
 

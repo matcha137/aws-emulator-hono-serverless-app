@@ -1,0 +1,8 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "mutate": ["src/app.ts", "src/store.ts"],
+  "testRunner": "command",
+  "commandRunner": { "command": "node --import tsx --test --experimental-test-isolation=none test/*.test.ts" },
+  "coverageAnalysis": "off",
+  "reporters": ["clear-text", "html", "json"]
+}
